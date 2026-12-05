@@ -86,6 +86,66 @@ describe("Review applications", () => {
     expect(notificationStub.firstCall.args[0].volunteer).to.equal("v1");
   });
 
+  it("creates a notification when an application is rejected", async () => {
+    const token = signInAs("o1");
+
+    sinon.stub(Application, "findById").resolves({
+      _id: "a1",
+      opportunity: "opp1",
+      volunteer: "v1",
+      status: "pending",
+    });
+
+    sinon.stub(Opportunity, "findById").resolves(opp());
+
+    sinon.stub(Application, "findOneAndUpdate").resolves({
+      _id: "a1",
+      volunteer: "v1",
+      status: "rejected",
+    });
+
+    const notificationStub = sinon.stub(Notification, "create").resolves({});
+
+    const res = await chai
+      .request(app)
+      .patch("/api/applications/a1/decision")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ decision: "rejected" });
+
+    expect(res).to.have.status(200);
+    expect(res.body.status).to.equal("rejected");
+    expect(notificationStub.calledOnce).to.equal(true);
+    expect(notificationStub.firstCall.args[0].volunteer).to.equal("v1");
+    expect(notificationStub.firstCall.args[0].message).to.include("rejected");
+  });
+
+  it("does not create a notification when application update fails", async () => {
+    const token = signInAs("o1");
+
+    sinon.stub(Application, "findById").resolves({
+      _id: "a1",
+      opportunity: "opp1",
+      volunteer: "v1",
+      status: "pending",
+    });
+
+    sinon.stub(Opportunity, "findById").resolves(opp());
+
+    // Simulate a failed application status update
+    sinon.stub(Application, "findOneAndUpdate").resolves(null);
+
+    const notificationStub = sinon.stub(Notification, "create").resolves({});
+
+    const res = await chai
+      .request(app)
+      .patch("/api/applications/a1/decision")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ decision: "rejected" });
+
+    expect(res).to.have.status(409);
+    expect(notificationStub.called).to.equal(false);
+  });
+
   it("returns 409 Opportunity is full when no place is left", async () => {
     const token = signInAs("o1");
     sinon
