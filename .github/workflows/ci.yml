@@ -54,6 +54,10 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        
+      - name: Make sure the PM2 daemon runs under systemd
+        run: |
+          sudo systemctl start pm2-ubuntu
 
       - name: Show Node and PM2 versions
         run: |
@@ -74,8 +78,6 @@ jobs:
 
       - name: Start or restart the API under PM2
         working-directory: ./backend
-        env:
-          RUNNER_TRACKING_ID: ""
         run: |
           if pm2 describe lvp-api > /dev/null 2>&1; then
             pm2 restart lvp-api --update-env
