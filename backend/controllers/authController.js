@@ -2,12 +2,17 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
+const { validateRegistration } = require('../validators/userValidator');
 
 const generateToken = (user) => { // Generate a JWT token with user ID and role
     return jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '30d' }); 
 };
 
 const registerUser = async (req, res) => {
+    const errors = validateRegistration(req.body);
+    if (Object.keys(errors).length) {
+        return res.status(400).json({ message: 'Please fix the highlighted fields', errors });
+    }
     const { name, email, password } = req.body;
     try {
         const userExists = await User.findOne({ email });
