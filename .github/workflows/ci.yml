@@ -45,11 +45,15 @@ jobs:
         run: npm run build
         
   deploy:
-    name: Deploy to EC2
+    name: Deploy to ${{matrix.server}}
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: self-hosted
+    runs-on: [self-hosted, "${{matrix.server}}"]
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        server: [ec2-1, ec2-2]
 
     steps:
       - name: Checkout code
