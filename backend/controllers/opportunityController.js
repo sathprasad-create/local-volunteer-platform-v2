@@ -1,6 +1,7 @@
 const Opportunity = require('../models/Opportunity');
 const { validateOpportunity } = require('../validators/opportunityValidator');
 const { isClosed, openFilter, closedFilter } = require('../utils/opportunityStatus');
+const { getSortStrategy } = require('../strategies/sortStrategies');
 const Application = require('../models/Application');
 const createOpportunity = async (req, res) => {
     const errors = validateOpportunity(req.body);
@@ -30,11 +31,13 @@ const getMyOpportunities = async (req, res) => {
     }
 };
 const browseOpportunities = async (req, res) => {
+    const strategy = getSortStrategy(req.query.sort || 'soonest');
+if (!strategy) return res.status(400).json({ message: 'Sort must be soonest or newest' });
     try {
         const opportunities = await Opportunity.find(openFilter())
-            .select('title description location eventDate closesAt capacity approvedCount')
+            .select('title description location eventDate closesAt capacity approvedCount createdAt')
             .sort({ eventDate: 1 });
-        res.json(opportunities);
+        res.json(strategy.sort(opportunities));
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
