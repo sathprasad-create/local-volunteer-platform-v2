@@ -64,6 +64,13 @@ const Applicants = () => {
             <strong>{a.volunteer?.name || 'Volunteer'}</strong>
             <span className="border rounded-full px-2 text-sm">{labels[a.displayStatus] || a.displayStatus}</span>
           </div>
+          <p className="text-sm text-gray-600">
+            {a.volunteer?.email
+              ? a.volunteer.email
+              : a.displayStatus === 'pending'
+                ? 'Email shown after approval'
+                : 'Email hidden'}
+          </p>
           {a.message && <p className="text-sm text-gray-700 my-1">{a.message}</p>}
           {!closed && a.status === 'pending' && (
             <div className="flex gap-2 mt-2">
