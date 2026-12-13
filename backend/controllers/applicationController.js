@@ -2,6 +2,7 @@ const Opportunity = require('../models/Opportunity');
 const Application = require('../models/Application');
 const { isClosed, applicationDisplayStatus } = require('../utils/opportunityStatus');
 const { loadOwned } = require('./opportunityController');
+const { ApplicantContactProxy } = require('../contacts/applicantContact');
 
 const applyToOpportunity = async (req, res) => {
     try {
@@ -49,7 +50,9 @@ const listApplicants = async (req, res) => {
                 approvedCount: opportunity.approvedCount, status: closed ? 'closed' : 'open',
             },
             applications: applications.map((a) => ({
-                _id: a._id, volunteer: a.volunteer, message: a.message, status: a.status,
+                _id: a._id,
+                volunteer: a.volunteer ? new ApplicantContactProxy(a.volunteer, a.status) : null,
+                message: a.message, status: a.status,
                 displayStatus: applicationDisplayStatus(a.status, closed),
             })),
         });

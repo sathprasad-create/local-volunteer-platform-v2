@@ -35,6 +35,33 @@ describe('Review applications', () => {
         expect(res.body.applications[0].displayStatus).to.equal('pending');
     });
 
+    it('only sends an applicant\'s email once they are approved', async () => {
+        const token = signInAs('o1');
+        sinon.stub(Opportunity, 'findById').resolves(opp());
+        const sort = sinon.stub().resolves([
+            { _id: 'a1', volunteer: { name: 'Sam', email: 'sam@example.com' }, message: '', status: 'approved' },
+            { _id: 'a2', volunteer: { name: 'Priya', email: 'priya@example.com' }, message: '', status: 'pending' },
+            { _id: 'a3', volunteer: { name: 'Tom', email: 'tom@example.com' }, message: '', status: 'rejected' },
+            { _id: 'a4', volunteer: { name: 'Ali', email: 'ali@example.com' }, message: '', status: 'withdrawn' },
+        ]);
+        sinon.stub(Application, 'find').returns({ populate: sinon.stub().returns({ sort }) });
+        const res = await chai.request(app).get('/api/opportunities/opp1/applications').set('Authorization', `Bearer ${token}`);
+        expect(res).to.have.status(200);
+        const [approved, ...others] = res.body.applications.map((a) => a.volunteer);
+        expect(approved).to.deep.equal({ name: 'Sam', email: 'sam@example.com' });
+        others.forEach((v) => expect(v).to.not.have.property('email'));
+    });
+
+    it('still lists an application whose volunteer account no longer exists', async () => {
+        const token = signInAs('o1');
+        sinon.stub(Opportunity, 'findById').resolves(opp());
+        const sort = sinon.stub().resolves([{ _id: 'a1', volunteer: null, message: '', status: 'pending' }]);
+        sinon.stub(Application, 'find').returns({ populate: sinon.stub().returns({ sort }) });
+        const res = await chai.request(app).get('/api/opportunities/opp1/applications').set('Authorization', `Bearer ${token}`);
+        expect(res).to.have.status(200);
+        expect(res.body.applications[0].volunteer).to.be.null;
+    });
+
     it('approves a Pending application and takes a place atomically', async () => {
         const token = signInAs('o1');
         sinon.stub(Application, 'findById').resolves({ _id: 'a1', opportunity: 'opp1', status: 'pending' });
