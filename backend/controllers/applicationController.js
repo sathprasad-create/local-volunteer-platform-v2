@@ -5,8 +5,8 @@ const {
   applicationDisplayStatus,
 } = require("../utils/opportunityStatus");
 const { loadOwned } = require("./opportunityController");
+const { ApplicantContactProxy } = require("../contacts/applicantContact");
 const applicationStatusEvents = require("../observers/applicationStatusEvents");
-
 const applyToOpportunity = async (req, res) => {
   try {
     const message = (req.body.message || "").trim();
@@ -72,7 +72,9 @@ const listApplicants = async (req, res) => {
       },
       applications: applications.map((a) => ({
         _id: a._id,
-        volunteer: a.volunteer,
+        volunteer: a.volunteer
+          ? new ApplicantContactProxy(a.volunteer, a.status)
+          : null,
         message: a.message,
         status: a.status,
         displayStatus: applicationDisplayStatus(a.status, closed),
