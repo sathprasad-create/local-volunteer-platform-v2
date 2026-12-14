@@ -60,6 +60,27 @@ const listApplicants = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };
+const getRoster = async (req, res) => {
+    try {
+        const opportunity = await loadOwned(req, res);
+        if (!opportunity) return;
+        const approved = await Application.find({ opportunity: opportunity._id, status: 'approved' })
+            .populate('volunteer', 'name email')
+            .sort({ createdAt: 1 });
+        res.json({
+            opportunity: {
+                _id: opportunity._id, title: opportunity.title, capacity: opportunity.capacity,
+                approvedCount: opportunity.approvedCount, status: isClosed(opportunity) ? 'closed' : 'open',
+            },
+            volunteers: approved
+                .filter((a) => a.volunteer)
+                .map((a) => new ApplicantContactProxy(a.volunteer, a.status)),
+        });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
 const decideApplication = async (req, res) => {
     try {
         const { decision } = req.body;
@@ -156,4 +177,4 @@ const withdrawApplication = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };
-module.exports = { applyToOpportunity, listApplicants, decideApplication, listMyApplications, withdrawApplication };
+module.exports = { applyToOpportunity, listApplicants, getRoster, decideApplication, listMyApplications, withdrawApplication };

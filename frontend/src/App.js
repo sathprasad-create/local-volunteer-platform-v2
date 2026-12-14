@@ -10,6 +10,7 @@ import CreateOpportunity from './pages/CreateOpportunity';
 import EditOpportunity from './pages/EditOpportunity';
 import OpportunityDetail from './pages/OpportunityDetail';
 import Applicants from './pages/Applicants';
+import Roster from './pages/Roster';
 import MyApplications from './pages/MyApplications';
 
 function App() {
@@ -26,6 +27,7 @@ function App() {
         <Route path="/organiser/opportunities/:id/edit" element={<RoleRoute roles={['organiser']}><EditOpportunity /></RoleRoute>} />
         <Route path="/opportunities/:id" element={<RoleRoute roles={['volunteer']}><OpportunityDetail /></RoleRoute>} />
         <Route path="/organiser/opportunities/:id/applicants" element={<RoleRoute roles={['organiser']}><Applicants /></RoleRoute>} />
+        <Route path="/organiser/opportunities/:id/roster" element={<RoleRoute roles={['organiser']}><Roster /></RoleRoute>} />
         <Route path="/my-applications" element={<RoleRoute roles={['volunteer']}><MyApplications /></RoleRoute>} />
       </Routes>
     </Router>

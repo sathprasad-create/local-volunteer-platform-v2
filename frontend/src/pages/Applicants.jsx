@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import axiosInstance from '../axiosConfig';
 import { useAuth } from '../context/AuthContext';
+import EventTabs from '../components/EventTabs';
 
 const labels = {
   pending: 'Pending',
@@ -54,7 +55,7 @@ const Applicants = () => {
       </div>
       <p className="text-sm my-2">{opportunity.approvedCount} of {opportunity.capacity} places filled</p>
       {closed && <p className="border border-dashed rounded p-2 text-sm mb-3">Read only. Nothing is deleted.</p>}
-      <h2 className="font-semibold mt-4 mb-2">Applicants ({applications.length})</h2>
+      <EventTabs id={id} applicantCount={applications.length} />
       {applications.length === 0 && (
         <div className="border-2 border-dashed rounded p-8 text-center text-gray-600">No applications yet. Volunteers appear here when they apply.</div>
       )}
