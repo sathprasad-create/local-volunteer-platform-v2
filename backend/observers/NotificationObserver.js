@@ -1,6 +1,6 @@
 const Notification = require("../models/Notification");
-
-class NotificationObserver {
+const ApplicationObserver = require("./ApplicationObserver");
+class NotificationObserver extends ApplicationObserver {
   async update(application, status) {
     if (!["approved", "rejected"].includes(status)) {
       return;

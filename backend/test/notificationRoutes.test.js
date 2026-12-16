@@ -12,7 +12,7 @@ const app = require("../server");
 const User = require("../models/User");
 const Notification = require("../models/Notification");
 
-describe("GET /api/notifications/mine", () => {
+describe("LVPV-13: GET /api/notifications/mine", () => {
   afterEach(() => sinon.restore());
 
   const requestAs = (role) => {
