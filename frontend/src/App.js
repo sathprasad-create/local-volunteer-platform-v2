@@ -11,8 +11,8 @@ import EditOpportunity from "./pages/EditOpportunity";
 import OpportunityDetail from "./pages/OpportunityDetail";
 import Applicants from "./pages/Applicants";
 import MyApplications from "./pages/MyApplications";
+import Roster from "./pages/Roster";
 import Notifications from "./pages/Notifications";
-
 function App() {
   return (
     <Router>
@@ -81,6 +81,14 @@ function App() {
           element={
             <RoleRoute roles={["volunteer"]}>
               <MyApplications />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/organiser/opportunities/:id/roster"
+          element={
+            <RoleRoute roles={["organiser"]}>
+              <Roster />
             </RoleRoute>
           }
         />
